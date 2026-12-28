@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>neurons</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.js"></script>
+    <!--script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/addons/p5.sound.min.js"></script-->
+</head>
+<body>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+</style>
+<script>
+    let neurons = [];
+    let nb = 1;
+    let dimension;
+    function setup() {
+        createCanvas(windowWidth, windowHeight);
+        dimension = windowWidth / 50;
+        for (let i = 0; i < nb; i++) {
+            neurons.push(new Neuron(random(dimension, width-dimension), random(dimension, height - dimension),
+                Math.floor(random(4, 7)), dimension));
+        }
+    }
+
+    function draw() {
+        background(`rgba(${0}, ${0}, ${0}, ${0.2})`);
+
+        fill(255);
+        noStroke();
+
+        neurons.forEach(function(neuron) {
+            neuron.draw();
+        });
+    }
+
+    class Neuron {
+        constructor(x, y, nVert, size){
+            this.center = new Vector(x, y);
+            this.nVert = nVert;
+            this.size = size;
+            this.displacement = new Vector(random(-0.3, 0.3), random(-0.3, 0.3));
+            this.vertexes = Array(nVert);
+            this.nucleusSize = new Vector(random(0.2, 0.6), random(0.2, 0.6));
+        }
+
+        draw() {
+            beginShape();
+            for (let i = 0; i < this.nVert +1; i++) {
+                const section = 2 * Math.PI / (this.nVert) * i;
+                const halfSection = Math.PI / (this.nVert);
+                const vert = new Vector(this.center.x + cos(section + this.displacement.x) * this.size,
+                    this.center.y + sin(section + this.displacement.y) * this.size);
+                const control = new Vector(this.center.x + cos(section - halfSection) * this.size / 2,
+                    this.center.y + sin(section - halfSection) * this.size / 2);
+
+                this.vertexes.push(vert);
+
+                if (i === 0) {
+                    vertex(vert.x, vert.y);
+                } else {
+                    quadraticVertex(control.x, control.y, vert.x, vert.y);
+                }
+            }
+            endShape();
+            fill(0);
+            ellipse(this.center.x, this.center.y, this.size * this.nucleusSize.x, this.size * this.nucleusSize.y);
+        }
+    }
+
+    class Vector {
+        constructor(x, y){
+            this.x = x;
+            this.y = y;
+        }
+
+        distance(vec){
+            return dist(this.x, this.y, vec.x, vec.y);
+        }
+
+        sum(vec){
+            this.x += vec.x;
+            this.y += vec.y;
+        }
+    }
+
+    class Dendritis {
+        constructor(vec, direction){
+            this.vertex = vec;
+            this.direction = direction;
+        }
+    }
+</script>
+
+</body>
+</html>

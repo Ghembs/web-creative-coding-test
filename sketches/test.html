@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Audio Test</title>
+</head>
+<body>
+  <audio id="audio" src="audio/Giorgio_Vitte-Enter_Night.mp3" controls></audio>
+  <button id="play">Play via AudioContext</button>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playButton = document.getElementById('play');
+    const audioContext = new AudioContext();
+
+    // Crea il nodo sorgente
+    const sourceNode = audioContext.createMediaElementSource(audio);
+
+    // Collega il nodo sorgente all'uscita
+    sourceNode.connect(audioContext.destination);
+
+    // Gestisci il click per avviare l'audio
+    playButton.addEventListener('click', () => {
+      // Sblocca AudioContext se necessario
+      if (audioContext.state === 'suspended') {
+        audioContext.resume().then(()=>{
+        
+    	console.log("AudioContext state:", audioContext.state);});
+        
+      }
+
+      // Avvia l'audio
+      audio.play();
+    });
+
+    // Debugging
+    console.log("AudioContext state:", audioContext.state);
+    console.log("Audio element:", audio);
+  </script>
+</body>
+</html>

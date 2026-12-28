@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Font Experiment</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.js"></script>
+    <!--script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/addons/p5.sound.min.js"></script-->
+</head>
+<body>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+</style>
+    <script>
+        let txt = "RESINA";
+        let font, points;
+        let factor = 0.05;
+        let sizeMax = 30;
+        let fontSize, xTxt, yTxt, phase;
+
+        function preload() {
+            font = loadFont("http://localhost:8080/PressStart2P-Regular.ttf");
+        }
+
+        function setup(){
+            fontSize = windowHeight * 0.3;
+            xTxt = windowWidth * 0.5;
+            yTxt = windowHeight * 0.5;
+            createCanvas(windowWidth, windowHeight);
+            console.log(points);
+            angleMode(DEGREES);
+        }
+
+        function draw() {
+            background(0);
+            //fill(255);
+            //noStroke();
+            factor = map(mouseX, 0, width, 0.001, 0.1);
+            points = computePoints(factor, txt, xTxt, yTxt, fontSize);
+            noFill();
+            stroke(255);
+
+
+            for (let i = 0; i < points.length; i++) {
+                phase = dist(mouseX, mouseY, points[i].x, points[i].y);
+                //myPattern(points[i].x, points[i].y, sizeMax * sin(frameCount + phase), mouseY * 0.008);
+                rect(points[i].x, points[i].y, sizeMax * sin(frameCount + phase), sizeMax * sin(frameCount + phase));
+                //vertex(points[i].x - width/2, points[i].y - height/2);
+            }
+            //endShape();
+        }
+
+        function computePoints (factor, txt, xTxt, yTxt, size) {
+            const bounds = font.textBounds(txt, xTxt, yTxt, size);
+            xTxt = xTxt - (bounds.w) * 0.5;
+            yTxt = yTxt + bounds.h * 0.5;
+            return font.textToPoints(txt, xTxt, yTxt, size, {
+                sampleFactor: factor
+            });
+        }
+
+
+        function myPattern(x, y, d, amp) {
+            beginShape();
+            vertex(x - d * 0.5 + random(-amp, amp), y - d * 0.5 + random(-amp, amp));
+            vertex(x + d * 0.5 + random(-amp, amp), y - d * 0.5 + random(-amp, amp));
+            vertex(x + d * 0.5 + random(-amp, amp), y + d * 0.5 + random(-amp, amp));
+            vertex(x - d * 0.5 + random(-amp, amp), y + d * 0.5 + random(-amp, amp));
+            endShape(CLOSE);
+        }
+    </script>
+</body>
+</html>
